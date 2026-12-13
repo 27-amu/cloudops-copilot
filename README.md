@@ -1,5 +1,18 @@
 # CloudOps Copilot: AI anomaly detection and RAG incident analysis for AWS
 
+**🚀 Live demo: [amit-cloudops-copilot.streamlit.app](https://amit-cloudops-copilot.streamlit.app)** 
+Free hosted demo on synthetic data with Groq for the AI analysis.
+
+<details><summary>Run the demo yourself</summary>
+
+Deploy `app/dashboard.py` on [Streamlit Community Cloud](https://share.streamlit.io) (Python 3.12) and add a free [Groq API key](https://console.groq.com/keys) to the app's secrets:
+
+```toml
+GROQ_API_KEY = "gsk_..."
+```
+Locally: `GROQ_API_KEY=gsk_... streamlit run app/dashboard.py`. Without a key the demo runs in an offline mode.
+</details>
+
 An AIOps dashboard that watches **CloudWatch metrics** and **AWS Cost Explorer** spend for you:
 
 1. It finds incidents with a **seasonal robust z-score + IsolationForest** ensemble.
