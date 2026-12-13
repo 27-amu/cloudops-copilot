@@ -5,6 +5,7 @@ Run:  streamlit run app/dashboard.py
 """
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -14,6 +15,29 @@ import plotly.graph_objects as go
 import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+try:  # Streamlit Community Cloud: secrets -> environment variables
+    for _k, _v in st.secrets.items():
+        if isinstance(_v, str):
+            os.environ.setdefault(_k, _v)
+except Exception:  # no secrets file when running locally
+    pass
+
+
+def _pick_provider() -> str:
+    """Groq if a key is set, local Ollama if it is running, otherwise offline (canned) mode."""
+    if os.environ.get("GROQ_API_KEY"):
+        return "groq"
+    try:
+        import requests
+
+        requests.get(os.environ.get("OLLAMA_URL", "http://localhost:11434"), timeout=0.5)
+        return "ollama"
+    except Exception:
+        return "fake"
+
+
+os.environ.setdefault("LLM_PROVIDER", _pick_provider())
 
 from copilot.anomaly import describe_all, detect_incidents  # noqa: E402
 from copilot.config import get_settings  # noqa: E402
@@ -41,8 +65,11 @@ data = get_data()
 with st.sidebar:
     st.header("☁️ CloudOps Copilot")
     st.caption(f"Data source: **{settings.data_source}** · LLM: **{settings.llm_provider}**")
+    if settings.llm_provider == "fake":
+        st.warning("Offline mode: add `GROQ_API_KEY` in the app secrets for real AI analysis.")
     z = st.slider("Anomaly threshold (sigma)", 3.0, 10.0, settings.z_threshold, 0.5)
     use_forest = st.toggle("Multivariate detector (IsolationForest)", value=True)
+    st.markdown("[Source code on GitHub](https://github.com/27-amu/cloudops-copilot)")
     if st.button("Refresh data"):
         get_data.clear()
         st.rerun()

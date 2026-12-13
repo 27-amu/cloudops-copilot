@@ -27,7 +27,12 @@ class Settings:
     cache_dir: Path = field(default_factory=lambda: Path(_env("CACHE_DIR", str(ROOT / ".cache"))))
     top_k: int = field(default_factory=lambda: int(_env("TOP_K", "4")))
 
-    llm_provider: str = field(default_factory=lambda: _env("LLM_PROVIDER", "ollama"))  # ollama | bedrock | fake
+    # ollama | bedrock | groq (free hosted demo) | fake. Defaults to groq when a GROQ_API_KEY is present.
+    llm_provider: str = field(
+        default_factory=lambda: _env("LLM_PROVIDER", "groq" if os.environ.get("GROQ_API_KEY") else "ollama")
+    )
+    groq_api_key: str = field(default_factory=lambda: _env("GROQ_API_KEY", ""))
+    groq_model: str = field(default_factory=lambda: _env("GROQ_MODEL", "llama-3.3-70b-versatile"))
     bedrock_chat_model: str = field(default_factory=lambda: _env("BEDROCK_CHAT_MODEL", "amazon.nova-lite-v1:0"))
     bedrock_embed_model: str = field(
         default_factory=lambda: _env("BEDROCK_EMBED_MODEL", "amazon.titan-embed-text-v2:0")

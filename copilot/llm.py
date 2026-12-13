@@ -82,11 +82,32 @@ class FakeProvider:
         return "Likely cause: see [1]. Checks: review the metrics. Fix: follow runbook [1]."
 
 
+class GroqProvider:
+    """Free hosted demo: Groq for analysis, local fastembed model for runbook embeddings."""
+
+    def __init__(self, s: Settings):
+        from copilot.free_providers import LocalEmbedder
+
+        self.s = s
+        self.embedder = LocalEmbedder()
+
+    def embed(self, texts):
+        return self.embedder.embed(texts)
+
+    def chat(self, system, prompt):
+        from copilot.free_providers import groq_chat
+
+        return groq_chat([{"role": "system", "content": system}, {"role": "user", "content": prompt}],
+                         self.s.groq_api_key, self.s.groq_model, temperature=0.2, max_tokens=900)
+
+
 def get_provider(s: Settings) -> Provider:
     if s.llm_provider == "ollama":
         return OllamaProvider(s)
     if s.llm_provider == "bedrock":
         return BedrockProvider(s)
+    if s.llm_provider == "groq":
+        return GroqProvider(s)
     if s.llm_provider == "fake":
         return FakeProvider()
     raise ValueError(f"Unknown LLM_PROVIDER {s.llm_provider!r}")
