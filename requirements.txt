@@ -1,0 +1,9 @@
+numpy>=1.26
+pandas>=2.2
+scikit-learn>=1.4
+faiss-cpu>=1.8
+pyyaml>=6.0
+requests>=2.31
+boto3>=1.34
+streamlit>=1.50
+plotly>=5.20

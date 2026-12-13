@@ -1,0 +1,29 @@
+# Used when DATA_SOURCE=aws. Replace the dimension values with your own resource IDs.
+# name = the metric name used in the dashboard; metric/namespace/dimensions/stat = CloudWatch.
+# scale (optional) multiplies the raw value, e.g. 1000 to turn seconds into milliseconds.
+service_types:
+  checkout-api: EC2 Auto Scaling web service behind an Application Load Balancer
+  orders-db: Amazon RDS PostgreSQL database
+  image-resizer: AWS Lambda function
+
+metrics:
+  - {service: checkout-api, name: cpu_pct, namespace: AWS/EC2, metric: CPUUtilization,
+     dimensions: {AutoScalingGroupName: my-web-asg}, stat: Average}
+  - {service: checkout-api, name: latency_p95_ms, namespace: AWS/ApplicationELB, metric: TargetResponseTime,
+     dimensions: {LoadBalancer: app/my-alb/1234567890abcdef}, stat: p95, scale: 1000}  # seconds -> ms
+  - {service: checkout-api, name: 5xx_count, namespace: AWS/ApplicationELB, metric: HTTPCode_Target_5XX_Count,
+     dimensions: {LoadBalancer: app/my-alb/1234567890abcdef}, stat: Sum}
+  - {service: checkout-api, name: requests, namespace: AWS/ApplicationELB, metric: RequestCount,
+     dimensions: {LoadBalancer: app/my-alb/1234567890abcdef}, stat: Sum}
+  - {service: orders-db, name: cpu_pct, namespace: AWS/RDS, metric: CPUUtilization,
+     dimensions: {DBInstanceIdentifier: orders-db}, stat: Average}
+  - {service: orders-db, name: db_connections, namespace: AWS/RDS, metric: DatabaseConnections,
+     dimensions: {DBInstanceIdentifier: orders-db}, stat: Maximum}
+  - {service: orders-db, name: read_latency_ms, namespace: AWS/RDS, metric: ReadLatency,
+     dimensions: {DBInstanceIdentifier: orders-db}, stat: Average, scale: 1000}  # seconds -> ms
+  - {service: image-resizer, name: invocations, namespace: AWS/Lambda, metric: Invocations,
+     dimensions: {FunctionName: image-resizer}, stat: Sum}
+  - {service: image-resizer, name: duration_ms, namespace: AWS/Lambda, metric: Duration,
+     dimensions: {FunctionName: image-resizer}, stat: p95}
+  - {service: image-resizer, name: throttles, namespace: AWS/Lambda, metric: Throttles,
+     dimensions: {FunctionName: image-resizer}, stat: Sum}
